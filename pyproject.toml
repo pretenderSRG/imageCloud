@@ -1,0 +1,21 @@
+[project]
+name = "module2-project"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+authors = [
+    { name = "Sergio", email = "pretender.srg@gmail.com" }
+]
+requires-python = ">=3.10"
+dependencies = [
+    "pillow>=12.3.0",
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+]
+
+[project.scripts]
+module2-project = "module2_project:main"
+
+[build-system]
+requires = ["uv_build>=0.13.7,<0.14.0"]
+build-backend = "uv_build"
