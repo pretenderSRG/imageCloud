@@ -4,9 +4,9 @@ import math
 from urllib.parse import parse_qs, urlparse
 
 import config
-import db
 from multipart import parse_file
 from validators import validate, unique_name, extract_extension
+import db
 
 
 def health(request: BaseHTTPRequestHandler):
@@ -15,8 +15,8 @@ def health(request: BaseHTTPRequestHandler):
 
 def upload(request: BaseHTTPRequestHandler):
     length = int(request.headers.get("Content-Length") or 0)
-    if length > config.MAX_FILE_SIZE + 64 * 1024: 
-        logging.error(f"Request too large ({length} byte)")
+    if length > config.MAX_FILE_SIZE + 64 * 1024:
+        logging.error("Request too large (%d byte)", length)
         request.send_json(
             {
                 "error": f"File is to lagre, max size: {config.MAX_FILE_SIZE / 1024 / 1024:.1f} MB"
@@ -54,11 +54,11 @@ def upload(request: BaseHTTPRequestHandler):
         )
     except Exception as e:
         path.unlink(missing_ok=True)
-        logging.error(f"Database error for  {filename}: {e}")
+        logging.error("Database error for  %s: %s", filename, e)
         request.send_json({"error": "Database error"}, 500)
         return
 
-    logging.info(f"Image {filename} uploaded (original: {original_name})")
+    logging.info("Image %s uploaded (original: %s)", filename, original_name)
     request.send_json(
         {
             "id": image_id,
@@ -84,7 +84,7 @@ def list_images(request: BaseHTTPRequestHandler):
 
 
 def _image_json(row: dict) -> dict:
-    """Database roe for list.js."""
+    """Database row for list.js."""
     return {
         "id": row["id"],
         "filename": row["filename"],

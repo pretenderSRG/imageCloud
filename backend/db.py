@@ -25,9 +25,9 @@ def wait_for_db(attempts: int = 10, delay: float = 1.0):
 def insert_image(filename: str, original_name: str, size: int, file_type: str) -> int:
     with connect() as conn:
         row = conn.execute(
-            f"INSERT INTO images (filename, original_name, size, file_type)"
+            "INSERT INTO images (filename, original_name, size, file_type)"
             "VALUES (%s, %s, %s, %s) RETURNING id",
-            (filename, original_name, size, file_type),
+            (filename, original_name, size, file_type)
         ).fetchone()
         return row["id"]
 
