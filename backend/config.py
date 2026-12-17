@@ -24,3 +24,16 @@ DB = {
     "password": os.getenv("POSTGRES_PASSWORD", ""),
 }
 PER_PAGE = 3
+
+
+def setup_logging():
+    config.LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    logging.basicConfig(
+        level=logging.INFO,
+        format="[%(asctime)s] %(levelname)s: %(message)s",
+        datefmt="%Y-%m-%d %H:%M:%S",
+        handlers=[
+            logging.FileHandler(config.LOG_FILE, encoding="utf-8"),
+            logging.StreamHandler(),
+        ],
+    )
