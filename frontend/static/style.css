@@ -1,0 +1,56 @@
+/* Кольори й шрифт — з HTML-шаблону / макету Figma (#151515, #0060FF, Inter) */
+*, *::before, *::after { box-sizing: border-box; }
+:root { --blue: #0060FF; --blue-soft: #ADC0F8; --dark: #151515; --ink: #0B0B0B; --muted: #6b7280; --danger: #e5484d; }
+body { margin: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #f5f7fb; color: var(--ink); }
+body.dark { background: var(--dark); color: #fff; }
+a { color: var(--blue); text-decoration: none; }
+
+.header { display: flex; justify-content: space-between; align-items: center; padding: 18px 32px; }
+.logo { font-weight: 700; color: inherit; }
+.tabs { display: flex; gap: 24px; }
+.tab { font-weight: 700; font-size: 18px; color: var(--blue-soft); }
+.tab.active { color: var(--blue); }
+
+main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 12px 18px; border: 0; border-radius: 7px;
+       background: var(--blue); color: #fff; font: 600 12px/1 inherit; text-transform: uppercase; letter-spacing: .02em; cursor: pointer; }
+.btn:hover { filter: brightness(1.1); }
+.btn-small { padding: 8px 12px; }
+.btn-ghost { background: transparent; color: var(--blue); border: 1px solid var(--blue); }
+.btn-danger { background: var(--danger); padding: 8px 12px; }
+.btn-disabled { background: #d7dce5; color: #8a93a3; border-color: #d7dce5; cursor: default; }
+
+/* Головна */
+.hero { text-align: center; padding-top: 8px; }
+.hero-title { margin: 0; font-size: 28px; letter-spacing: -.02em; }
+.hero-subtitle { margin: 6px 0 24px; opacity: .8; }
+.upload-form { display: flex; flex-direction: column; align-items: center; gap: 14px; width: min(539px, 100%); margin: 0 auto; }
+.drop-area { display: flex; flex-direction: column; gap: 6px; align-items: center; width: 100%; padding: 28px;
+             border: 1px dashed var(--blue); border-radius: 10px; cursor: pointer; transition: background .2s; }
+.drop-area.dragover, .drop-area:hover { background: rgba(0, 96, 255, .08); }
+.drop-icon { font-size: 32px; color: var(--blue); }
+.drop-sub { font-size: 13px; opacity: .6; }
+.hero-image { width: 426px; max-width: 100%; height: 420px; margin: 28px auto 0; background: center / contain no-repeat; }
+
+/* Картки */
+.card { color: var(--ink); text-align: left; background: #fff; border-radius: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 28px; max-width: 640px; margin: 24px auto; }
+.card.wide { max-width: none; }
+.card h1 { margin: 0 0 12px; font-size: 24px; }
+.muted { color: var(--muted); font-weight: 400; }
+.error-msg { color: var(--danger); }
+.actions { display: flex; gap: 10px; margin-top: 20px; }
+.result-box { display: flex; gap: 8px; background: #fafafa; border: 1px solid var(--blue); border-radius: 12px; padding: 12px 14px; }
+.result-box input { flex: 1; border: 0; background: none; font: inherit; color: rgba(11,11,11,.7); }
+.preview { display: block; max-width: 100%; max-height: 360px; margin: 20px auto 0; border-radius: 10px; }
+
+/* Таблиця */
+.images-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.images-table th { text-align: left; color: var(--muted); font-weight: 600; padding: 10px 8px; border-bottom: 1px solid #e5e7eb; }
+.images-table td { padding: 10px 8px; border-bottom: 1px solid #f0f1f4; vertical-align: middle; }
+.images-table td.file a { font-family: ui-monospace, monospace; font-size: 12px; }
+.images-table form { margin: 0; }
+.thumb { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+.empty { text-align: center; color: var(--muted); padding: 32px; }
+.pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 18px; }
+.page-num { color: var(--muted); }

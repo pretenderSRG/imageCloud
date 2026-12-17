@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Зображення</title>
+  <link rel="icon" href="/static/img/fav.png">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <header class="header">
+    <a href="/" class="logo">Image Hosting</a>
+    <nav class="tabs">
+      <a href="/" class="tab">Завантажити</a>
+      <a href="/images-list" class="tab active">Зображення</a>
+    </nav>
+  </header>
+  <main>
+    <section class="card wide">
+      <h1>Зображення <span class="muted" id="total"></span></h1>
+      <table class="images-table">
+        <thead>
+          <tr>
+            <th>Файл</th>
+            <th>Оригінальна назва</th>
+            <th>Розмір</th>
+            <th>Завантажено</th>
+            <th>Тип</th>
+            <th></th>
+          </tr>
+        </thead>
+        <!-- Рядки заповнює list.js даними з GET /api/images?page=N -->
+        <tbody id="rows">
+          <tr><td colspan="6" class="empty">Завантаження…</td></tr>
+        </tbody>
+      </table>
+      <nav class="pagination">
+        <a class="btn btn-ghost" id="prev">&larr; Попередня сторінка</a>
+        <span class="page-num" id="pageNum"></span>
+        <a class="btn btn-ghost" id="next">Наступна сторінка &rarr;</a>
+      </nav>
+    </section>
+  </main>
+  <script src="/static/list.js"></script>
+</body>
+</html>

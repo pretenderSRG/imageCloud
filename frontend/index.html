@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сервер зображень</title>
+  <link rel="icon" href="/static/img/fav.png">
+  <link rel="stylesheet" href="./static/style.css">
+</head>
+<body class="dark">
+  <header class="header">
+    <a href="/" class="logo">Image Hosting</a>
+    <nav class="tabs">
+      <a href="/" class="tab active">Завантажити</a>
+      <a href="/images-list" class="tab">Зображення</a>
+    </nav>
+  </header>
+  <main>
+    <section class="hero">
+      <h1 class="hero-title">Upload Photos</h1>
+      <p class="hero-subtitle">Селфі, меми чи будь-які кумедні картинки.</p>
+
+      <!-- JS перехоплює відправку і шле файл через fetch на /api/upload -->
+      <form class="upload-form" id="uploadForm" action="/api/upload" method="post" enctype="multipart/form-data">
+        <label class="drop-area" id="dropArea">
+          <input type="file" name="file" id="fileInput" accept=".jpg,.jpeg,.png,.gif" required hidden>
+          <span class="drop-icon">&#8679;</span>
+          <span class="drop-main">Оберіть файл або перетягніть сюди</span>
+          <span class="drop-sub">.jpg, .png, .gif · до 5 МБ</span>
+        </label>
+        <button type="submit" class="btn">Завантажити</button>
+      </form>
+
+      <!-- Результат: показується після відповіді API -->
+      <p class="error-msg" id="uploadError" hidden></p>
+      <section class="card result" id="uploadResult" hidden>
+        <h1>Готово!</h1>
+        <p class="muted">Файл «<span id="resultName"></span>» збережено. Посилання:</p>
+        <div class="result-box">
+          <input type="text" id="resultLink" readonly>
+          <button class="btn btn-small" type="button" id="copyBtn">Копіювати</button>
+        </div>
+        <img class="preview" id="resultPreview" alt="">
+      </section>
+
+      <div class="hero-image" id="heroImage"></div>
+    </section>
+  </main>
+  <script src="/static/upload.js"></script>
+</body>
+</html>
