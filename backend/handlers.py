@@ -1,12 +1,15 @@
 from http.server import BaseHTTPRequestHandler
 import logging
 import math
+from threading import Lock
 from urllib.parse import parse_qs, urlparse
 
 import config
 from multipart import parse_file
-from validators import validate, unique_name, extract_extension
+from validators import validate, validate_unique, unique_name, extract_extension
 import db
+
+UPLOAD_LOCK = Lock()
 
 
 def health(request: BaseHTTPRequestHandler):
@@ -19,7 +22,7 @@ def upload(request: BaseHTTPRequestHandler):
         logging.error("Request too large (%d byte)", length)
         request.send_json(
             {
-                "error": f"File is to lagre, max size: {config.MAX_FILE_SIZE / 1024 / 1024:.1f} MB"
+                "error": f"File is too large, max size: {config.MAX_FILE_SIZE / 1024 / 1024:.1f} MB"
             },
             413,
         )
@@ -44,19 +47,30 @@ def upload(request: BaseHTTPRequestHandler):
         )
         return
 
-    filename = unique_name(original_name)
-    path = config.IMAGES_DIR / filename
-    path.write_bytes(data)
+    with UPLOAD_LOCK:
+        duplicate_error, image_hash = validate_unique(data, db.find_image_by_hash)
+        if duplicate_error:
+            logging.info("%s: %s", duplicate_error, original_name)
+            request.send_json({"error": duplicate_error}, 409)
+            return
 
-    try:
-        image_id = db.insert_image(
-            filename, original_name, len(data), extract_extension(filename)
-        )
-    except Exception as e:
-        path.unlink(missing_ok=True)
-        logging.error("Database error for  %s: %s", filename, e)
-        request.send_json({"error": "Database error"}, 500)
-        return
+        filename = unique_name(original_name)
+        path = config.IMAGES_DIR / filename
+        path.write_bytes(data)
+
+        try:
+            image_id = db.insert_image(
+                filename,
+                original_name,
+                len(data),
+                extract_extension(filename),
+                image_hash,
+            )
+        except Exception as e:
+            path.unlink(missing_ok=True)
+            logging.error("Database error for  %s: %s", filename, e)
+            request.send_json({"error": "Database error"}, 500)
+            return
 
     logging.info("Image %s uploaded (original: %s)", filename, original_name)
     request.send_json(
@@ -81,6 +95,29 @@ def list_images(request: BaseHTTPRequestHandler):
             "total": total,
         }
     )
+
+
+def delete_image(request: BaseHTTPRequestHandler, image_id: str):
+    try:
+        deleted = db.delete_image(str(image_id))
+    except Exception as e:
+        logging.error("Database error deleting image %d: %s", image_id, e)
+        request.send_json({"error": "Database error"}, 500)
+        return
+
+    if deleted is None:
+        request.send_json({"error": "Image not found"}, 404)
+        return
+
+    if deleted["last_reference"]:
+        path = config.IMAGES_DIR / deleted["filename"]
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as e:
+            logging.error("Could not delete image file %s: %s", path, e)
+
+    logging.info("Image row %d deleted (%s)", image_id, deleted["filename"])
+    request.send_json({"success": True})
 
 
 def _image_json(row: dict) -> dict:
