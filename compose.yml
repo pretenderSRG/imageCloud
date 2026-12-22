@@ -11,7 +11,7 @@ services:
     volumes:
       - ./images:/images
       - ./logs:/logs
-    restart: unless-stoped
+    restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
@@ -26,7 +26,7 @@ services:
       - ./frontend:/frontend:ro
     depends_on:
     - backend
-    restart: unless-stoped
+    restart: unless-stopped
 
   postgres:
     image: postgres:18-alpine
@@ -38,11 +38,11 @@ services:
       - pg_data:/var/lib/postgresql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
     healthcheck:
-      test: ["executable", "arg"]
-      interval: 1m30s
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
       timeout: 3s
       retries: 10
-    restart: unless-stoped
+    restart: unless-stopped
 
 volumes:
   pg_data:
