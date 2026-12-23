@@ -27,11 +27,8 @@ def validate(filename: str, data: bytes) -> str | None:
     return None
 
 
-def validate_unique(data: bytes, image_exists) -> tuple[str | None, str]:
-    image_hash = hashlib.sha256(data).hexdigest()
-    if image_exists(image_hash):
-        return "File exists", image_hash
-    return None, image_hash
+def calculate_image_hash(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
 
 
 def unique_name(original_name: str) -> str:

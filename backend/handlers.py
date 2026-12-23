@@ -6,7 +6,7 @@ from urllib.parse import parse_qs, urlparse
 
 import config
 from multipart import parse_file
-from validators import validate, validate_unique, unique_name, extract_extension
+from validators import validate, calculate_image_hash, unique_name, extract_extension
 import db
 
 UPLOAD_LOCK = Lock()
@@ -48,12 +48,7 @@ def upload(request: BaseHTTPRequestHandler):
         return
 
     with UPLOAD_LOCK:
-        duplicate_error, image_hash = validate_unique(data, db.find_image_by_hash)
-        if duplicate_error:
-            logging.info("%s: %s", duplicate_error, original_name)
-            request.send_json({"error": duplicate_error}, 409)
-            return
-
+        image_hash = calculate_image_hash(data)
         filename = unique_name(original_name)
         path = config.IMAGES_DIR / filename
         path.write_bytes(data)
@@ -97,6 +92,41 @@ def list_images(request: BaseHTTPRequestHandler):
     )
 
 
+def get_image(request: BaseHTTPRequestHandler, image_id: str):
+    try:
+        row = db.increment_views(int(image_id))
+    except ValueError:
+        request.send_json({"error": "Image not found"}, 404)
+        return
+    except Exception as e:
+        logging.error("Database error incrementing image %s: %s", image_id, e)
+        request.send_json({"error": "Database error"}, 500)
+        return
+
+    if row is None:
+        request.send_json({"error": "Image not found"}, 404)
+        return
+
+    request.send_json(_image_json(row))
+
+
+def list_popular(request: BaseHTTPRequestHandler):
+    limit = _limit_from(request.path)
+    try:
+        rows = db.get_popular(limit)
+    except Exception as e:
+        logging.error("Database error getting popular images: %s", e)
+        request.send_json({"error": "Database error"}, 500)
+        return
+
+    request.send_json(
+        {
+            "items": [_image_json(row) for row in rows],
+            "limit": limit,
+        }
+    )
+
+
 def delete_image(request: BaseHTTPRequestHandler, image_id: str):
     try:
         deleted = db.delete_image(str(image_id))
@@ -129,6 +159,7 @@ def _image_json(row: dict) -> dict:
         "size_kb": round(row["size"] / 1024, 1),
         "upload_time": f"{row['upload_time']:%Y-%m-%d %H:%M:%S}",
         "file_type": row["file_type"],
+        "views": row["views"],
         "url": f"/images/{row['filename']}",
     }
 
@@ -137,3 +168,10 @@ def _page_from(path: str) -> int:
     """?page=2 -> 2; None, 0, abc -> 1."""
     raw = parse_qs(urlparse(path).query).get("page", ["1"])[0]
     return max(1, int(raw)) if raw.isdigit() else 1
+
+
+def _limit_from(path: str) -> int:
+    raw = parse_qs(urlparse(path).query).get("limit", ["5"])[0]
+    if not raw.isdigit():
+        return 5
+    return min(100, max(1, int(raw)))

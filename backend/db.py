@@ -17,17 +17,24 @@ def wait_for_db(attempts: int = 10, delay: float = 1.0):
             with connect():
                 return
         except Exception as e:
-            logging.warning(f"DB is not readdy ({attempt}/{attempts}): {e}")
+            logging.warning(f"DB is not ready ({attempt}/{attempts}): {e}")
             time.sleep(delay)
     raise RuntimeError("Failed to connect to the database")
 
 
-def insert_image(filename: str, original_name: str, size: int, file_type: str) -> int:
+def insert_image(
+    filename: str,
+    original_name: str,
+    size: int,
+    file_type: str,
+    image_hash: str,
+) -> int:
     with connect() as conn:
         row = conn.execute(
-            "INSERT INTO images (filename, original_name, size, file_type)"
-            "VALUES (%s, %s, %s, %s) RETURNING id",
-            (filename, original_name, size, file_type)
+            "INSERT INTO images "
+            "(filename, original_name, size, file_type, image_hash) "
+            "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+            (filename, original_name, size, file_type, image_hash),
         ).fetchone()
         return row["id"]
 
@@ -41,4 +48,41 @@ def fetch_page(page: int) -> tuple[list[dict], int]:
         ).fetchall()
         total = conn.execute("SELECT count(*) AS n FROM images").fetchone()["n"]
     return rows, total
+
+
+def increment_views(image_id: int) -> dict | None:
+    with connect() as conn:
+        return conn.execute(
+            "UPDATE images SET views = views + 1 "
+            "WHERE id = %s RETURNING *",
+            (image_id,),
+        ).fetchone()
+
+
+def get_popular(limit: int) -> list[dict]:
+    with connect() as conn:
+        return conn.execute(
+            "SELECT * FROM images ORDER BY views DESC, id DESC LIMIT %s",
+            (limit,),
+        ).fetchall()
+
+
+def delete_image(image_id: int) -> dict | None:
+    with connect() as conn:
+        deleted = conn.execute(
+            "DELETE FROM images WHERE id = %s "
+            "RETURNING filename",
+            (image_id,),
+        ).fetchone()
+        if deleted is None:
+            return None
+
+        remaining = conn.execute(
+            "SELECT count(*) AS n FROM images WHERE filename = %s",
+            (deleted["filename"],),
+        ).fetchone()["n"]
+        return {
+            "filename": deleted["filename"],
+            "last_reference": remaining == 0,
+        }
 
