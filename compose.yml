@@ -37,6 +37,7 @@ services:
     volumes:
       - pg_data:/var/lib/postgresql
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - ./backups:/backups
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 2s
@@ -44,5 +45,19 @@ services:
       retries: 10
     restart: unless-stopped
 
+  backup:
+    image: postgres:18-alpine
+    env_file: .env
+    environment:
+      TZ: Europe/Kyiv
+      INTERVAL: 3600
+      KEEP: 24
+    volumes:
+      - ./backups:/backups
+    entrypoint: ["sh", "/backups/auto_backup.sh"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
 volumes:
   pg_data:
