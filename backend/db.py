@@ -17,7 +17,7 @@ def wait_for_db(attempts: int = 10, delay: float = 1.0):
             with connect():
                 return
         except Exception as e:
-            logging.warning(f"DB is not ready ({attempt}/{attempts}): {e}")
+            logging.warning("DB is not ready (%d/%d): %s", attempt, attempts, e)
             time.sleep(delay)
     raise RuntimeError("Failed to connect to the database")
 
@@ -104,4 +104,3 @@ def delete_image(image_id: int) -> dict | None:
             "filename": deleted["filename"],
             "last_reference": remaining == 0,
         }
-

@@ -70,7 +70,9 @@ def main():
     config.IMAGES_DIR.mkdir(exist_ok=True, parents=True)
     db.wait_for_db()
     server = ThreadingHTTPServer((config.HOST, config.PORT), Handler)
-    logging.info(f"Server started on {config.HOST}:{config.PORT}")
+    logging.info(
+        "Server started on %s:%d", config.HOST, config.PORT
+    )
 
     try:
         server.serve_forever()

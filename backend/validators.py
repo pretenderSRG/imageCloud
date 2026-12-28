@@ -17,12 +17,12 @@ def validate(filename: str, data: bytes) -> str | None:
         return f"Unsupported file format ({filename}). Supported: {', '.join((f".{ext}" for ext in config.ALLOWED_EXTENSIONS))}"
 
     if len(data) > config.MAX_FILE_SIZE:
-        return f"File {filename} is to large ({len(data) / 1024 / 1024:.1f} Mb), максимум - {config.MAX_FILE_SIZE / 1024 / 1024:.2f} МБ"
+        return f"File {filename} is to large ({len(data) / 1024 / 1024:.1f} Mb), minimim - {config.MAX_FILE_SIZE / 1024 / 1024:.2f} Mb"
 
     try:
         Image.open(BytesIO(data)).verify()
     except Exception:
-        return f"Файл {filename} не є коректним зображенням"
+        return f"File {filename} is not correct image"
 
     return None
 
