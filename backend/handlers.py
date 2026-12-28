@@ -52,7 +52,7 @@ def upload(request: BaseHTTPRequestHandler):
         image_hash = calculate_image_hash(data)
         if db.find_image_by_hash(image_hash):
             logging.info("Duplicate image rejected: %s", original_name)
-            request.send_json({"error": "File exists"}, 409)
+            request.send_json({"error": f"File {original_name} exists"}, 409)
             return
 
         filename = unique_name(original_name)
