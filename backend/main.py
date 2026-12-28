@@ -15,6 +15,7 @@ ROUTES = {
     ("POST", "/api/upload"): handlers.upload,
     ("GET", "/api/images"): handlers.list_images,
     ("GET", r"/api/images/popular"): handlers.list_popular,
+    ("GET", "/api/images/view"): handlers.record_image_view,
     ("GET", r"/api/images/(\d+)"): handlers.get_image,
     ("DELETE", r"/api/images/(\d+)"): handlers.delete_image,
 }

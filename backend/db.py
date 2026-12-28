@@ -22,6 +22,14 @@ def wait_for_db(attempts: int = 10, delay: float = 1.0):
     raise RuntimeError("Failed to connect to the database")
 
 
+def find_image_by_hash(image_hash: str) -> bool:
+    with connect() as conn:
+        return conn.execute(
+            "SELECT 1 FROM images WHERE image_hash = %s LIMIT 1",
+            (image_hash,),
+        ).fetchone() is not None
+
+
 def insert_image(
     filename: str,
     original_name: str,
@@ -56,6 +64,17 @@ def increment_views(image_id: int) -> dict | None:
             "UPDATE images SET views = views + 1 "
             "WHERE id = %s RETURNING *",
             (image_id,),
+        ).fetchone()
+
+
+def increment_views_by_filename(filename: str) -> dict | None:
+    with connect() as conn:
+        return conn.execute(
+            "UPDATE images SET views = views + 1 "
+            "WHERE id = ("
+            "SELECT id FROM images WHERE filename = %s ORDER BY id DESC LIMIT 1"
+            ") RETURNING id, views",
+            (filename,),
         ).fetchone()
 
 

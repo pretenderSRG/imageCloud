@@ -19,7 +19,8 @@ def parse_file(
 
 
 def _fix_name(name: str | None) -> str | None:
-    """Браузер шле ім'я UTF-8 байтами, а email читає їх як ASCII; повертаємо нормальний UTF-8."""
+    """The browser sends the name as UTF-8 bytes, but the email system reads them as ASCII; we return the correct UTF-8."""
+
     if name is None:
         return None
     try:

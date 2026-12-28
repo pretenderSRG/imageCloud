@@ -1,6 +1,7 @@
 from http.server import BaseHTTPRequestHandler
 import logging
 import math
+from pathlib import Path
 from threading import Lock
 from urllib.parse import parse_qs, urlparse
 
@@ -49,6 +50,11 @@ def upload(request: BaseHTTPRequestHandler):
 
     with UPLOAD_LOCK:
         image_hash = calculate_image_hash(data)
+        if db.find_image_by_hash(image_hash):
+            logging.info("Duplicate image rejected: %s", original_name)
+            request.send_json({"error": "File exists"}, 409)
+            return
+
         filename = unique_name(original_name)
         path = config.IMAGES_DIR / filename
         path.write_bytes(data)
@@ -108,6 +114,27 @@ def get_image(request: BaseHTTPRequestHandler, image_id: str):
         return
 
     request.send_json(_image_json(row))
+
+
+def record_image_view(request: BaseHTTPRequestHandler):
+    image_uri = request.headers.get("X-Image-URI", "")
+    filename = Path(urlparse(image_uri).path).name
+    if not filename:
+        request.send_json({"error": "Image not found"}, 404)
+        return
+
+    try:
+        row = db.increment_views_by_filename(filename)
+    except Exception as e:
+        logging.error("Database error incrementing image %s: %s", filename, e)
+        request.send_json({"error": "Database error"}, 500)
+        return
+
+    if row is None:
+        request.send_json({"error": "Image not found"}, 404)
+        return
+
+    request.send_json({"success": True})
 
 
 def list_popular(request: BaseHTTPRequestHandler):
